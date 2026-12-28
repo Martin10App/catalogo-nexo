@@ -37,6 +37,23 @@ fieldset{border:0;padding:0;margin-top:18px}legend,.lb{font-weight:600;margin-bo
 #ios{height:auto;margin:auto 0 0;border-radius:12px 12px 0 0}.pasos{padding:4px 0 12px 22px}.pasos li{padding:6px 0}
 .pausa .p .f,.pausa .car,.pausa .rep,.pausa .nop,.pausa #to{display:none!important}
 @media(min-width:760px){.cab svg.lgw{width:62px;height:54px}.im{height:190px}#f{width:min(940px,94vw);height:auto;max-height:92dvh;margin:auto;border-radius:10px}#f .big{height:380px}#f .du{display:grid;grid-template-columns:1fr 1fr;gap:24px}#ios{width:460px;margin:auto;border-radius:10px}.cat a{flex:1}}
+/* movimiento: corto y solo si la persona no lo desactivo */
+@media(prefers-reduced-motion:no-preference){
+.b1,.b2,.car,.q button,.op span,.fila,.mas button,.cat a{transition:transform .15s,background-color .15s,box-shadow .2s,border-color .15s}
+.b1:active,.b2:active,.fila:active,.mas button:active,.cat a:active{transform:scale(.96)}.q button:active,.car:active{transform:scale(.85)}
+.im img,.cat img{transition:transform .35s cubic-bezier(.2,.8,.3,1)}.p{transition:box-shadow .25s}
+.p:has(h3 button:active) .im img{transform:scale(1.05)}
+.antes .p:not(.ya,.fin){opacity:0;translate:0 22px}.p.ya{animation:sube .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes sube{from{opacity:0;translate:0 22px}}
+.ban .t{animation:sube .5s both}.ban img{animation:cae .7s .1s cubic-bezier(.2,1.3,.4,1) both}@keyframes cae{from{opacity:0;transform:translateX(50px) rotate(9deg)}}
+.salta{animation:salta .45s}@keyframes salta{40%{transform:scale(1.45)}70%{transform:scale(.9)}}
+#to{animation:sube .3s both}
+dialog[open]{animation:entra .28s cubic-bezier(.2,.8,.3,1)}@keyframes entra{from{transform:translateX(40px);opacity:0}}dialog[open]::backdrop{animation:vela .28s}@keyframes vela{from{opacity:0}}
+#f[open] .big img{animation:crece .5s .06s cubic-bezier(.2,1.1,.3,1) both}@keyframes crece{from{opacity:0;transform:scale(.86)}}
+.l{animation:sube .3s both}
+}
+@media(hover:hover){.p:hover{box-shadow:0 6px 18px #0003}.p:hover .im img,.cat a:hover img{transform:scale(1.07)}.b1:hover{background:#2159ad}.b2:hover{background:#d2e2f8}}
+.vuela{position:fixed;z-index:99;pointer-events:none;object-fit:contain;margin:0;border:0;padding:0;background:none;inset:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <p class="demo" id="demo" hidden></p>
@@ -70,10 +87,16 @@ const volver=()=>history.state&&history.state.v?history.back():cerrarTodo();addE
 DL.forEach(x=>{x.addEventListener('cancel',e=>{e.preventDefault();volver()});x.addEventListener('click',e=>{if(e.target===x)volver()})});
 document.querySelectorAll('.vo').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg>';b.onclick=volver});document.querySelector('.vo2').onclick=volver;
 let tt;function aviso(t){$('to').firstChild.textContent=t;$('to').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('to').hidden=true,3500)}$('to').lastChild.onclick=()=>{$('to').hidden=true;abrir($('d'))};
+const quieto=matchMedia('(prefers-reduced-motion:reduce)');
+// la foto viaja hasta el carrito y el numero salta al llegar
+function volar(img){const c=$('c'),salto=()=>{$('ct').classList.remove('salta');void $('ct').offsetWidth;$('ct').classList.add('salta')};if(quieto.matches||!img)return;const a=img.getBoundingClientRect(),b=c.getBoundingClientRect();if(!a.width)return salto();
+ const v=el('img','vuela');v.src=img.src;v.alt='';v.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.append(v);
+ const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2,k=Math.min(1,26/a.width);
+ const m=v.animate([{transform:'none',opacity:1},{transform:`translate(${x*.45}px,${y*.6-50}px) scale(${.5+k/2})`,opacity:1,offset:.5},{transform:`translate(${x}px,${y}px) scale(${k})`,opacity:.5}],{duration:620,easing:'cubic-bezier(.4,0,.3,1)'});m.onfinish=m.oncancel=()=>{v.remove();salto()}}
 const cards=[];
 D.forEach(p=>{let s=$(p.cls);if(!s){s=el('section');s.id=p.cls;s.append(el('h2','',p.sec),el('div','g'));$('m').append(s);const a=el('a'),r=el('span'),i=el('img');a.href='#'+p.cls;i.src=p.img;i.alt='';r.append(i);a.append(r,p.sec);$('n').append(a)}
  const c=el('article','p'),b=el('div','im'),i=el('img'),x=el('div','x'),h=el('h3'),f=el('div','f'),k=p.id+'|';i.src=p.img;i.alt='';i.loading='lazy';b.append(i);h.append(bot('',p.name,()=>ficha(p)));if(p.brand)x.append(el('p','m',p.brand));x.append(h);if(p.size)x.append(el('p','s',p.size));
- const add=bot('b2',p.opt.length?'Ver opciones':'Agregar',()=>{if(p.opt.length)return ficha(p);set(k,1);aviso('Agregaste al carrito')});add.setAttribute('aria-label',add.textContent+' '+p.name+' '+p.brand);const en=el('p','n');let q;f.append(add);if(p.opt.length)x.append(en);else{q=stepper(label(k),()=>cart[k]||0,v=>set(k,v));f.append(q)}
+ const add=bot('b2',p.opt.length?'Ver opciones':'Agregar',()=>{if(p.opt.length)return ficha(p);set(k,1);volar(i);aviso('Agregaste al carrito')});add.setAttribute('aria-label',add.textContent+' '+p.name+' '+p.brand);const en=el('p','n');let q;f.append(add);if(p.opt.length)x.append(en);else{q=stepper(label(k),()=>cart[k]||0,v=>set(k,v));f.append(q)}
  x.append(f);c.append(b,x);s.lastChild.append(c);cards.push({c,g:s.lastChild,t:norm([p.name,p.brand,p.desc,p.sec,p.size,p.opt.join(' ')].join(' ')),upd(){if(q){const n=cart[k];add.hidden=!!n;q.hidden=!n;q.upd()}else{const n=p.opt.reduce((t,o)=>t+(cart[k+o]||0),0);en.hidden=!n;en.textContent=n+' en el carrito'}}})});
 $('bi').src=(P['ombu-colonia']||D[0]).img;
 let fp,fn=1;const fq=stepper('este producto',()=>fn,v=>{fn=Math.max(1,Math.min(999,v));fq.upd()});$('fq').append(fq);
@@ -81,7 +104,7 @@ const elegida=()=>document.querySelector('#fp input:checked')?.value||'';const c
 function ficha(p){fp=p;fn=1;fq.upd();$('fs').textContent=p.sec;$('fi').src=p.img;$('fi').alt=p.name+' '+p.brand;$('fb').textContent=p.brand;$('ft').textContent=p.name;$('fz').textContent=p.size;$('fd').textContent=p.desc;$('fo').hidden=!p.opt.length;
  $('fp').replaceChildren(...p.opt.map((o,j)=>{const l=el('label'),r=el('input');r.type='radio';r.name='op';r.value=o;r.checked=!j;r.onchange=cons;l.append(r,el('span','',o));return l}));cons();
  $('fm').replaceChildren(...D.filter(x=>x.sec===p.sec&&x!==p).slice(0,10).map(x=>{const b=bot('','',()=>ficha(x)),i=el('img');i.src=x.img;i.alt='';b.append(i,x.name+(x.brand?' '+x.brand:''));return b}));abrir($('f'))}
-$('fa').onclick=()=>{const k=fp.id+'|'+elegida();set(k,(cart[k]||0)+fn);volver();aviso('Agregaste al carrito')};
+$('fa').onclick=()=>{const k=fp.id+'|'+elegida();set(k,(cart[k]||0)+fn);volar($('fi'));volver();aviso('Agregaste al carrito')};
 function draw(){cards.forEach(x=>x.upd());const ks=Object.keys(cart),u=ks.reduce((t,k)=>t+cart[k],0);$('ct').hidden=!u;$('ct').textContent=u>99?'99+':u;$('c').setAttribute('aria-label','Carrito, '+u+(u===1?' unidad':' unidades'));$('tu').textContent=u;$('vac').hidden=!!u;$('lle').hidden=$('pie').hidden=!u;
  const l=Object.keys(ultimo()).length;$('rep').hidden=!!u||!l;$('rd').textContent=l+(l===1?' producto':' productos');
  [...$('ls').children].filter(r=>!cart[r.k]).forEach(r=>r.remove());ks.forEach(k=>{let r=[...$('ls').children].find(r=>r.k===k);if(!r){r=el('div','l');r.k=k;const i=el('img'),z=el('div','k');i.src=P[k.split('|')[0]].img;i.alt='';r.q=stepper(label(k),()=>cart[k]||0,v=>set(k,v));const e=bot('el','Eliminar',()=>set(k,0));e.setAttribute('aria-label','Eliminar '+label(k));z.append(r.q,e);r.append(i,el('span','',label(k)),z);$('ls').append(r)}r.q.upd()})}
@@ -93,6 +116,8 @@ function msg(){let t='Hola Nexo, quiero hacer este pedido:\n'+Object.keys(cart).
 function enviar(){const u=wa(msg());guardar('nexo_ultimo',cart);guardar('nexo_nombre',$('nm').value.trim());cart={};guardar('nexo',cart);$('ob').value='';draw();cerrarTodo();return u}
 $('go').onclick=()=>{location.href=enviar()};
 draw();
+// las tarjetas aparecen al llegar a ellas; sin soporte quedan visibles
+if(!quieto.matches&&'IntersectionObserver'in window){const m=$('m');m.classList.add('antes');const ob=new IntersectionObserver(es=>{let j=0;es.forEach(e=>{if(!e.isIntersecting)return;e.target.style.setProperty('--i',Math.min(j++,5));e.target.classList.add('ya');ob.unobserve(e.target);e.target.addEventListener('animationend',ev=>{if(ev.animationName==='sube'&&ev.target===e.target){e.target.classList.add('fin');e.target.classList.remove('ya')}})})},{rootMargin:'0px 0px -4% 0px'});cards.forEach(x=>ob.observe(x.c))}
 const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let pide=null;
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true});
